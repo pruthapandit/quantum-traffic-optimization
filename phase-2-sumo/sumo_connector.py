@@ -16,33 +16,32 @@ from qiga_engine import QIGAEngine
 
 def update_graph_from_sumo(graph):
     # Pulls dynamic vehicle counts from SUMO via TraCI and updates NetworkX edge attributes
+    sumo_edges = set(traci.edge.getIDList())
+
     for u, v, data in graph.edges(data=True):
-        edge_id = f"e_{u}_{v}" # Standard SUMO naming scheme
-
-        try:
-            # Extract live vehicle counts on edge
-            vehicle_count = traci.edge.getLastStepVehicleNumber(edge_id)
-            mean_speed = traci.edge.getLastStepMeanSpeed(edge_id)
-
-            # Update graph attributes dynamically
-            data['current_flow'] = vehicle_count
-            if mean_speed > 0:
-                data['base_delay'] = data['length']/mean_speed
-        except traci.exceptions.TraCIExceptions:
-            # Fallback if specific edge ID isn't track during step
-            pass
-
+        # Check potential SUMO edge ID formats (netgenerate format vs custom format)
+        possible_ids = [f"{u}{v}", f"e_{u}_{v}", f"e_({u[0]}, {u[1]})_({v[0]}, {v[1]})"]
+        matched_id = next((eid for eid in possible_ids if eid in sumo_edges), None)
+        
+        if matched_id:
+            try:
+                vehicle_count = traci.edge.getLastStepVehicleNumber(matched_id)
+                mean_speed = traci.edge.getLastStepMeanSpeed(matched_id)
+                
+                data['current_flow'] = vehicle_count
+                if mean_speed > 0:
+                    data['base_delay'] = data['length'] / mean_speed
+            except traci.exceptions.TraCIException:
+                pass
+            
     return graph
 
-def apply_qiga_signals_to_sumo(graph, optimized_plan):
-    # Translates binary QIGA chromosome states back into active SUMO traffic light phases
-    edges = list(graph.edges())
-    for idx, (u, v) in enumerate(edges):
-        tlds_id = f"tls_{u}" # Intersections bound to node IDs
-        phase_bit = optimized_plan[idx]
-
+def apply_qiga_signals_to_sumo(optimized_plan):
+    # Applies optimal phase selections to active traffic light junctions
+    tls_ids = traci.trafficlight.getIDList()
+    for idx, tls_id in enumerate(tls_ids):
+        phase_bit = optimized_plan[idx % len(optimized_plan)]
         try:
-            # Set signal phase state (0 = Hold Red/Main Green, 1 = Cross Green)
             traci.trafficlight.setPhase(tls_id, phase_bit)
         except traci.exceptions.TraCIException:
             pass
@@ -68,10 +67,10 @@ def run_sumo_qiga_loop(sumo_cfg_file, steps=1000):
 
             # Execute QIGA optimization on live state
             engine = QIGAEngine(updated_graph, pop_size=20, delta_theta=0.03 * np.pi)
-            best_delay, best_plan, _ = engine.run_optimization(generation=30)
+            best_delay, best_plan, _ = engine.run_optimization(generations=20)
 
             # Apply optimized timing vectors directly into SUMO
-            apply_qiga_signals_to_sumo(updated_graph, best_plan)
+            apply_qiga_signals_to_sumo(best_plan)
             print(f"Step {step}: Live traffic optimized via QIGA | Est. Network Delay: {best_delay:.2f}s")
 
         step += 1
@@ -80,5 +79,6 @@ def run_sumo_qiga_loop(sumo_cfg_file, steps=1000):
     print("Co-simulation run complete")
 
 if __name__ == "__main__":
-    # Test stub for pipeline verification
-    print("Connector logic initialized. Ready for SUMO network configuration XML files.")
+    config_path = "phase-2-sumo/grid4x4.sumocfg"
+    print(f"Launching TraCI Co-Simulation loop using configuration: {config_path}")
+    run_sumo_qiga_loop(config_path, steps=300)
