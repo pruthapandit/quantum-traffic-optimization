@@ -1,0 +1,10 @@
+<configuration>
+    <input>
+        <net-file value="sanjose.net.xml"/>
+        <route-files value="sanjose.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="1500"/>
+    </time>
+</configuration>
