@@ -1,2 +1,2 @@
-# quantum-traffic-optimization
+# Quantum Traffic Optimization
 IoT &amp; Quantum-inspired Genetic Algorithms for real-time urban traffic optimization in SUMO
