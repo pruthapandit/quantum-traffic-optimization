@@ -5,11 +5,11 @@ Evaluating whether a Quantum-Inspired Genetic Algorithm (QIGA) improves traffic 
 **QIGA underperformed the classical baseline on the real-world San Jose network.** While metaheuristics can converge mathematically in idealized settings, physical network dynamics—such as queue spillbacks, spatial asymmetry, and signal-timing constraints—limit real-world gains. Current work analyzes these failure modes and defines where targeted refinements may still be useful.
 
 ## Comparison Overview
-### Phase 1: Idealized Synthetic Grids
+### Experiment 1: Idealized Synthetic Grids
 ![Synthetic Grid Scalability](phase-2-sumo/multi_grid_scalability_chart.png)
 *In idealized 3×3, 4×4, and 5×5 grid topologies, Dynamic QIGA rapidly converges to lower total network delay than the classical baseline.*
 
-### Phase 2: Real-World San Jose OSM Network
+### Experiment 2: Real-World San Jose OSM Network
 ![QIGA vs. Classical Baseline Comparison](phase-2-sumo/san_jose_comparative_performance.png)
 *On real-world OpenStreetMap geometry in SUMO, QIGA incurs higher halting delay and slightly lower average vehicle speed than fixed-time control.*
 
