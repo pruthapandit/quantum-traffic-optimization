@@ -7,7 +7,7 @@ Evaluating whether a Quantum-Inspired Genetic Algorithm (QIGA) improves traffic 
 ## Comparison Overview
 ### Experiment 1: Idealized Synthetic Grids
 ![Synthetic Grid Scalability](phase-2-sumo/multi_grid_scalability_chart.png)
-*In idealized 3×3, 4×4, and 5×5 grid topologies, Dynamic QIGA rapidly converges to lower total network delay than the classical baseline.*
+*In idealized 3×3, 4×4, and 5×5 grid topologies, dynamic QIGA rapidly converges to lower total network delay than the classical baseline.*
 
 ### Experiment 2: Real-World San Jose OSM Network
 ![QIGA vs. Classical Baseline Comparison](phase-2-sumo/san_jose_comparative_performance.png)
